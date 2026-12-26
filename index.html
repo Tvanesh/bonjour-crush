@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7b2ff7"><title>Bonjour Crush — Play. Match. Learn French.</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--pink:#ff4f9a;--purple:#7b2ff7;--blue:#2196f3;--green:#37c978;--gold:#ffc107;--ink:#3b1d5e}
+html,body{margin:0;padding:0;height:100%;font-family:"Baloo 2","Comic Sans MS","Segoe UI Rounded",system-ui,sans-serif;background:linear-gradient(180deg,#8fd8ff,#d9f6ff 45%,#b8f0c0);color:var(--ink);overflow:hidden}
+#phone{max-width:430px;margin:0 auto;height:100dvh;position:relative;overflow:hidden;background:linear-gradient(180deg,#aee7ff,#e8fbff 55%,#c9f5cf);box-shadow:0 0 40px #0003}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.screen.on{display:flex;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 #ffd54f88,0 6px 0 #d48800}50%{box-shadow:0 0 0 12px #ffd54f00,0 6px 0 #d48800}}
+@keyframes popIn{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1);opacity:1}}
+@keyframes confFall{to{transform:translateY(110dvh) rotate(720deg);opacity:.9}}
+@keyframes cloudMove{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border-radius:999px;padding:14px 26px;font-size:20px;background:linear-gradient(180deg,#7ee787,#22b573);box-shadow:0 6px 0 #12824e,0 10px 18px #0003,inset 0 2px 0 #fff9;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #12824e}
+.btn.gold{background:linear-gradient(180deg,#ffe082,#ffb300);color:#7a3b00;box-shadow:0 6px 0 #d48800,0 10px 18px #0003,inset 0 2px 0 #fff;animation:pulseGlow 1.6s infinite}
+.btn.purple{background:linear-gradient(180deg,#c084fc,#7b2ff7);box-shadow:0 6px 0 #4c1d95}
+.btn.small{padding:9px 16px;font-size:15px}
+.chip{border:3px solid #fff;background:#ffffffcc;border-radius:999px;padding:7px 16px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #0002;color:var(--ink)}
+.chip.sel{background:linear-gradient(180deg,#64b5f6,#1976d2);color:#fff}
+.topbar{display:flex;align-items:center;gap:8px;z-index:5}
+.pill{background:#fff;border-radius:999px;padding:5px 12px;font-weight:900;box-shadow:0 3px 0 #0002;font-size:15px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:linear-gradient(180deg,#fff,#ffe9f4);font-size:20px;cursor:pointer;box-shadow:0 4px 0 #0002;flex:none}
+h1.logo{margin:2px 0 0;text-align:center;font-size:56px;line-height:.95;color:#fff;text-shadow:0 3px 0 #8d4e00,0 6px 0 #6d3b00,0 10px 18px #0005;letter-spacing:.5px}
+h1.logo .crush{color:#ffd54f;font-size:64px}
+.tagline{text-align:center;background:#fff8e1;border:3px solid #ffca28;border-radius:16px;padding:6px 14px;font-weight:900;margin:8px auto;box-shadow:0 4px 0 #0002;width:fit-content}
+.paris{width:100%;border-radius:22px;overflow:hidden;box-shadow:0 8px 20px #0003;border:4px solid #fff;flex:none}
+.paris svg{display:block;width:100%;height:auto}
+.cloud{animation:cloudMove 6s ease-in-out infinite alternate}
+.checkcard{background:linear-gradient(180deg,#8d5524,#6d3b12);color:#fff;border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 6px 0 #4e2708,inset 0 2px 0 #fff5;margin:10px auto;width:fit-content;line-height:1.5}
+.levelrow{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.dock{display:flex;gap:10px;justify-content:space-around;margin-top:auto;padding-top:10px}
+.dock button{flex:1;border:3px solid #fff;border-radius:20px;background:linear-gradient(180deg,#fff,#ffe9f4);padding:10px 2px;font-family:inherit;font-weight:900;font-size:13px;color:var(--ink);box-shadow:0 5px 0 #0002;cursor:pointer}
+.dock button span{display:block;font-size:24px}
+.banner{margin:4px auto 12px;background:linear-gradient(180deg,#c084fc,#7b2ff7);color:#fff;font-size:28px;font-weight:900;padding:10px 34px;border-radius:16px;box-shadow:0 6px 0 #4c1d95,inset 0 2px 0 #fff8;text-align:center;width:fit-content}
+.modecard{display:flex;align-items:center;gap:14px;border:4px solid #fff;border-radius:24px;padding:16px;margin:0 0 14px;cursor:pointer;text-align:left;width:100%;font-family:inherit;color:var(--ink);box-shadow:0 7px 0 #0002,inset 0 2px 0 #fff}
+.modecard:active{transform:scale(.98)}
+.modecard .ic{font-size:46px;filter:drop-shadow(0 4px 3px #0004)}
+.modecard h3{margin:0;font-size:23px}.modecard p{margin:2px 0 0;font-weight:700;opacity:.8}
+.modecard .arr{margin-left:auto;font-size:28px;font-weight:900}
+#mapWrap{position:relative;flex:1;overflow-y:auto;border-radius:22px;border:4px solid #fff;background:linear-gradient(180deg,#b3e5fc,#c8f7c5 40%,#a5e8a0);box-shadow:inset 0 0 40px #2e7d3222}
+#mapInner{position:relative;height:2600px}
+.node{position:absolute;width:64px;height:64px;border-radius:50%;border:4px solid #fff;font-family:inherit;font-weight:900;font-size:22px;color:#fff;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 6px 0 #0003,inset 0 3px 0 #fff9;z-index:3}
+.node.locked{background:linear-gradient(180deg,#b0bec5,#607d8b);font-size:20px}
+.node.current{animation:pulseGlow 1.4s infinite;outline:4px solid #ffd54f}
+.node .stars{position:absolute;left:50%;transform:translateX(-50%);bottom:-16px;font-size:13px;white-space:nowrap;text-shadow:0 1px 2px #0006}
+.mapdeco{position:absolute;font-size:38px;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 3px #0003);z-index:1}
+.chapterTag{position:absolute;transform:translateX(-50%);background:#fff8e1;border:3px solid #ffca28;border-radius:14px;padding:4px 14px;font-weight:900;z-index:2;box-shadow:0 4px 0 #0002;white-space:nowrap}
+/* gameplay */
+#scr-game{overflow:hidden;background:linear-gradient(180deg,#7ec8ff,#c084fc 130%)}
+.gamehead{display:flex;align-items:center;gap:8px}
+.leveltitle{flex:1;background:linear-gradient(180deg,#42a5f5,#1565c0);color:#fff;font-weight:900;border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 #0d47a1,inset 0 2px 0 #fff7;font-size:16px}
+.movesbox{background:#fff;border-radius:14px;padding:4px 12px;text-align:center;font-weight:900;box-shadow:0 4px 0 #0002;line-height:1.05}
+.movesbox b{font-size:24px;display:block}
+.guideRow{display:flex;gap:10px;align-items:center;margin:8px 0}
+.guide{width:62px;height:72px;flex:none;animation:floaty 3s ease-in-out infinite}
+.speech{flex:1;background:#fff;border-radius:16px;padding:9px 13px;font-weight:800;box-shadow:0 4px 0 #0002;position:relative;font-size:15px}
+.speech:before{content:"";position:absolute;left:-9px;top:24px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.progressTrack{height:14px;background:#0003;border-radius:99px;overflow:hidden;border:2px solid #fff;margin:2px 0 8px}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,#7ee787,#ffc107);border-radius:99px;transition:width .4s}
+#board{background:linear-gradient(180deg,#4527a0,#311b92);border:5px solid #7e57c2;border-radius:22px;padding:8px;display:grid;gap:6px;box-shadow:0 10px 24px #0005,inset 0 2px 0 #fff4;margin:0 auto;width:100%}
+.tile{border:none;border-radius:14px;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;min-height:52px;padding:4px 2px;font-size:15px;line-height:1.1;position:relative;box-shadow:0 4px 0 #0004,inset 0 3px 0 #ffffff90,inset 0 -6px 10px #0002;transition:transform .15s,opacity .25s;word-break:break-word}
+.tile small{display:block;font-size:10px;opacity:.85;font-weight:800}
+.tile .pic{font-size:30px;display:block;filter:drop-shadow(0 3px 2px #0004)}
+.tile.sel{outline:4px solid #fff;transform:scale(1.1);z-index:2;box-shadow:0 0 18px #ffd54f}
+.tile.hintGlow{outline:4px solid #ffd54f;animation:pulseGlow 1s infinite}
+.tile.wrong{animation:shake .35s}
+.tile.pop{animation:popIn .3s}
+.tile.clearing{transform:scale(1.25);opacity:0}
+#sentenceStrip{min-height:46px;background:#fff;border-radius:14px;border:3px dashed #7b2ff7;margin:0 0 8px;padding:8px 12px;font-weight:900;font-size:17px;display:none;align-items:center;flex-wrap:wrap;gap:6px}
+#sentenceStrip .w{background:linear-gradient(180deg,#a5d6a7,#43a047);color:#fff;border-radius:10px;padding:3px 10px;box-shadow:0 3px 0 #2e7d32}
+.powerrow{display:flex;gap:8px;justify-content:space-between;margin-top:10px}
+.power{flex:1;border:3px solid #fff;border-radius:18px;padding:7px 0 5px;font-family:inherit;font-weight:900;font-size:12px;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 #0003,inset 0 2px 0 #fff}
+.power span{display:block;font-size:24px}
+.power:active{transform:translateY(3px)}
+.scoreRow{display:flex;gap:8px;justify-content:center;margin-top:8px;font-weight:900}
+.modal{position:absolute;inset:0;background:#2a1052aa;display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.on{display:flex}
+.card{background:linear-gradient(180deg,#fff,#fff3e0);border-radius:26px;border:5px solid #ffca28;padding:20px;width:100%;max-height:88dvh;overflow-y:auto;box-shadow:0 16px 40px #0006;text-align:center;animation:popIn .3s}
+.card h2{margin:4px 0 10px;font-size:26px}
+.card .row{display:flex;justify-content:space-between;font-weight:800;padding:7px 4px;border-bottom:2px dashed #0001;text-align:left}
+.bigstars{font-size:74px;letter-spacing:6px}
+.bigstars span{display:inline-block;animation:starPop .6s both;text-shadow:0 6px 10px #f9a82588}
+.bigstars span:nth-child(2){animation-delay:.25s;font-size:88px}
+.bigstars span:nth-child(3){animation-delay:.5s}
+.bigstars .off{filter:grayscale(1);opacity:.35}
+.ribbon{background:linear-gradient(180deg,#ff6b81,#d81b60);color:#fff;font-size:30px;font-weight:900;border-radius:14px;padding:8px;box-shadow:0 6px 0 #880e4f;margin:8px 0}
+.confetti{position:absolute;top:-20px;width:11px;height:16px;z-index:60;pointer-events:none;animation:confFall 2.6s ease-in forwards;border-radius:3px}
+.particle{position:absolute;width:10px;height:10px;border-radius:50%;z-index:40;pointer-events:none}
+.floatScore{position:absolute;font-weight:900;color:#ffd54f;text-shadow:0 2px 3px #0008;z-index:41;pointer-events:none;animation:floaty 1s ease forwards;font-size:22px}
+.barRow{margin:12px 0;text-align:left;font-weight:900}
+.barTrack{height:16px;background:#0001;border-radius:99px;overflow:hidden;margin-top:4px}
+.barFill{height:100%;border-radius:99px;transition:width .6s}
+.wordchips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.wordchips span{background:#fff;border:2px solid #ce93d8;border-radius:999px;padding:4px 12px;font-weight:800}
+.toggleRow{display:flex;justify-content:space-between;align-items:center;font-weight:900;padding:10px 2px;border-bottom:2px dashed #0001;text-align:left}
+.switch{width:58px;height:32px;border-radius:99px;border:none;background:#b0bec5;position:relative;cursor:pointer;flex:none}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 4px #0004}
+.switch.on{background:#37c978}.switch.on:after{left:29px}
+select,input[type=text]{font-family:inherit;font-weight:800;border-radius:12px;border:3px solid #ce93d8;padding:8px;font-size:15px}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:#3b1d5e;color:#fff;font-weight:900;border-radius:14px;padding:10px 18px;z-index:70;display:none;box-shadow:0 8px 20px #0005;text-align:center;max-width:90%}
+.micBtn{width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:linear-gradient(180deg,#f48fb1,#d81b60);font-size:42px;cursor:pointer;box-shadow:0 8px 0 #880e4f;margin:10px auto;display:block}
+.micBtn.listening{animation:pulseGlow 1s infinite;background:linear-gradient(180deg,#ff8a80,#c62828)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+body.reduced *{animation-duration:.01s!important;transition-duration:.01s!important}
+</style></head><body>
+<div id="phone">
+<!-- WELCOME -->
+<section class="screen on" id="scr-welcome">
+ <div class="topbar"><span class="pill">❤️ Full</span><span class="pill">🪙 <b id="coinPill">0</b></span><span class="pill" style="margin-left:auto">⭐ <b id="starPill">0</b></span></div>
+ <h1 class="logo">Bonjour<br><span class="crush">Crush</span> 🧢</h1>
+ <div class="tagline">✦ Learn French with a Puzzle Adventure ✦</div>
+ <div class="paris" id="parisArt"></div>
+ <div class="checkcard">✔ Vocabulary<br>✔ Grammar<br>✔ Listening<br>✔ Sentence Building</div>
+ <button class="btn gold" id="btnPlay" style="font-size:30px;padding:16px 70px;margin:4px auto;display:block">Play ▶</button>
+ <div class="levelrow" id="cefrRow"></div>
+ <div class="dock">
+  <button data-nav="profile"><span>👤</span>Profile</button>
+  <button data-nav="settings"><span>⚙️</span>Settings</button>
+  <button data-nav="daily"><span>📅</span>Daily</button>
+  <button data-nav="progress"><span>📊</span>Progress</button>
+ </div>
+</section>
+<!-- MAP -->
+<section class="screen" id="scr-map">
+ <div class="topbar"><button class="iconbtn" data-nav="welcome">⬅️</button><span class="pill">❤️ Full</span><span class="pill">🪙 <b class="coinMirror">0</b></span><span class="pill" style="margin-left:auto">⭐ <b class="starMirror">0</b></span></div>
+ <div class="banner" id="mapBanner" style="font-size:22px">A1 Journey<br><small>French Village</small></div>
+ <div id="mapWrap"><div id="mapInner"></div></div>
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="btn purple small" id="btnModes" style="flex:1">🎮 Game Modes</button><button class="btn small" id="btnContinue" style="flex:1">▶ Continue</button></div>
+</section>
+<!-- MODES -->
+<section class="screen" id="scr-modes">
+ <div class="topbar"><button class="iconbtn" data-nav="map">⬅️</button></div>
+ <div class="banner">Game Modes</div>
+ <button class="modecard" data-mode="vocab" style="background:linear-gradient(180deg,#ffe4f1,#ffb6d9)"><span class="ic">🍬</span><span><h3>Vocabulary Crush</h3><p>Match words, pictures and meanings</p></span><span class="arr">›</span></button>
+ <button class="modecard" data-mode="grammar" style="background:linear-gradient(180deg,#ede7ff,#c9b8ff)"><span class="ic">📕</span><span><h3>Grammar Crush</h3><p>Match subjects, verbs and correct forms</p></span><span class="arr">›</span></button>
+ <button class="modecard" data-mode="listening" style="background:linear-gradient(180deg,#e1f5fe,#a8ddff)"><span class="ic">🎧</span><span><h3>Listening Crush</h3><p>Listen and match the right answer</p></span><span class="arr">›</span></button>
+ <button class="modecard" data-mode="sentence" style="background:linear-gradient(180deg,#e8fbe8,#b2f2bb)"><span class="ic">🧩</span><span><h3>Sentence Crush</h3><p>Arrange words to make a correct sentence</p></span><span class="arr">›</span></button>
+ <p style="text-align:center;font-weight:800;opacity:.75">Pick a mode — we find your next level in it.</p>
+</section>
+<!-- GAME -->
+<section class="screen" id="scr-game">
+ <div class="gamehead"><div class="leveltitle" id="gameTitle">Level 1</div><div class="movesbox"><small>Moves</small><b id="movesNum">20</b></div><button class="iconbtn" id="btnPause">⏸️</button></div>
+ <div class="guideRow"><div class="guide" id="guideArt"></div><div class="speech" id="instruction">Match 3!</div></div>
+ <div class="progressTrack"><div id="progFill"></div></div>
+ <div id="sentenceStrip"></div>
+ <div id="board"></div>
+ <div class="scoreRow"><span class="pill">🎯 <b id="objText">0/6</b></span><span class="pill">✨ Score <b id="scoreText">0</b></span><span class="pill" id="comboPill" style="display:none">🔥 Combo ×<b id="comboText">2</b></span></div>
+ <div class="powerrow">
+  <button class="power" id="pwHint" style="background:linear-gradient(180deg,#fff9c4,#ffd54f)"><span>💡</span>Hint</button>
+  <button class="power" id="pwShuffle" style="background:linear-gradient(180deg,#e1f5fe,#81d4fa)"><span>🔀</span>Shuffle</button>
+  <button class="power" id="pwListen" style="background:linear-gradient(180deg,#e3f2fd,#64b5f6)"><span>🔊</span>Listen</button>
+  <button class="power" id="pwVoice" style="background:linear-gradient(180deg,#fce4ec,#f48fb1)"><span>🎤</span>Voice</button>
+  <button class="power" id="pwBomb" style="background:linear-gradient(180deg,#ffe0b2,#ff8a65)"><span>💣</span>Bomb</button>
+ </div>
+</section>
+<!-- PROGRESS -->
+<section class="screen" id="scr-progress">
+ <div class="topbar"><button class="iconbtn" data-nav="welcome">⬅️</button></div>
+ <div class="banner">My French Progress</div>
+ <div id="progressBody"></div>
+</section>
+<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+"use strict";
+/* ============ ART (original SVG) ============ */
+const PARIS_SVG=`<svg viewBox="0 0 400 190" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#e3f6ff"/></linearGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee08a"/><stop offset="1" stop-color="#4caf50"/></linearGradient></defs>
+<rect width="400" height="190" fill="url(#sky)"/><circle cx="345" cy="34" r="22" fill="#ffd54f"/><circle cx="345" cy="34" r="30" fill="#ffd54f" opacity=".3"/>
+<g class="cloud" fill="#fff"><ellipse cx="70" cy="30" rx="34" ry="13"/><ellipse cx="95" cy="24" rx="24" ry="11"/></g>
+<g class="cloud" fill="#fff" opacity=".9"><ellipse cx="250" cy="22" rx="28" ry="11"/></g>
+<rect y="140" width="400" height="50" fill="url(#grass)"/>
+<g stroke="#5d4037" stroke-width="5" fill="none" stroke-linecap="round"><path d="M78 142 L96 34 L114 142"/><path d="M84 104 L108 104"/><path d="M89 72 L103 72"/><path d="M86 142 Q96 118 106 142"/></g>
+<rect x="92" y="24" width="8" height="14" rx="3" fill="#5d4037"/><circle cx="96" cy="52" r="4" fill="#ffd54f"/>
+<g><rect x="250" y="86" width="104" height="58" rx="6" fill="#fff3e0" stroke="#d7a86e" stroke-width="3"/><path d="M242 88 L302 58 L362 88 Z" fill="#8d5524"/><rect x="288" y="112" width="26" height="32" rx="4" fill="#6d3b12"/><rect x="260" y="98" width="18" height="18" rx="3" fill="#b3e5fc" stroke="#8d5524" stroke-width="2"/><rect x="326" y="98" width="18" height="18" rx="3" fill="#b3e5fc" stroke="#8d5524" stroke-width="2"/>
+<path d="M248 96 h108 l-8 14 h-92 Z" fill="#ef5350"/><path d="M264 96 h14 l-3 14 h-13Z M292 96 h14 l-2 14 h-13Z M320 96 h14 l-1 14 h-13Z" fill="#fff"/></g>
+<g><rect x="140" y="104" width="72" height="40" rx="6" fill="#ffe0ec" stroke="#d7a86e" stroke-width="3"/><path d="M134 106 L176 84 L218 106Z" fill="#7b2ff7"/><rect x="164" y="120" width="22" height="24" rx="4" fill="#6d3b12"/></g>
+<g><rect x="28" y="116" width="8" height="28" fill="#6d3b12"/><circle cx="32" cy="102" r="24" fill="#43a047"/><circle cx="18" cy="114" r="15" fill="#66bb6a"/><circle cx="47" cy="114" r="15" fill="#66bb6a"/></g>
+<g><rect x="366" y="112" width="8" height="32" fill="#6d3b12"/><circle cx="370" cy="96" r="26" fill="#43a047"/><circle cx="354" cy="110" r="16" fill="#66bb6a"/></g>
+<g font-size="15"><text x="120" y="168">🌸</text><text x="230" y="176">🌼</text><text x="40" y="180">🌷</text><text x="330" y="168">🌸</text></g>
+<ellipse cx="200" cy="152" rx="120" ry="10" fill="#d7b98a" opacity=".7"/></svg>`;
+const GUIDE_SVG=`<svg viewBox="0 0 62 72" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="31" cy="16" rx="17" ry="7" fill="#37474f"/><circle cx="44" cy="11" r="4" fill="#37474f"/>
+<circle cx="31" cy="30" r="16" fill="#ffcc9e"/><path d="M15 30 Q13 52 20 58 L24 34Z M47 30 Q49 52 42 58 L38 34Z" fill="#6d3b12"/>
+<circle cx="25" cy="29" r="2.4" fill="#263238"/><circle cx="37" cy="29" r="2.4" fill="#263238"/>
+<circle cx="20" cy="35" r="3.4" fill="#ffab91" opacity=".8"/><circle cx="42" cy="35" r="3.4" fill="#ffab91" opacity=".8"/>
+<path d="M25 37 Q31 42 37 37" stroke="#b23c17" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M18 72 Q20 50 31 48 Q42 50 44 72Z" fill="#7b2ff7"/><path d="M24 50 h14 l-3 8 h-8Z" fill="#ef5350"/>
+<path d="M43 56 Q54 50 56 42" stroke="#ffcc9e" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+document.getElementById('parisArt').innerHTML=PARIS_SVG;
+document.getElementById('guideArt').innerHTML=GUIDE_SVG;
+
+/* ============ VOCABULARY (500+) format: level|category|emoji|fr=en,... ============ */
+const VOCAB_RAW=[
+"A1|Greetings|👋|bonjour=hello,merci=thank you,s'il vous plaît=please,au revoir=goodbye,oui=yes,non=no,bonsoir=good evening,bonne nuit=good night,excusez-moi=excuse me,pardon=sorry,à bientôt=see you soon,comment allez-vous=how are you,je m'appelle=my name is,enchante=pleased to meet you,bienvenue=welcome,salut=hi",
+"A1|Numbers|🔢|un=one,deux=two,trois=three,quatre=four,cinq=five,six=six,sept=seven,huit=eight,neuf=nine,dix=ten,onze=eleven,douze=twelve,vingt=twenty,trente=thirty,cent=one hundred,mille=one thousand",
+"A1|Colours|🎨|rouge=red,bleu=blue,vert=green,jaune=yellow,noir=black,blanc=white,rose=pink,orange=orange,violet=purple,gris=grey,marron=brown,doré=golden",
+"A1|Family|👨‍👩‍👧|la mère=mother,le père=father,la sœur=sister,le frère=brother,la fille=daughter / girl,le fils=son,le bébé=baby,la grand-mère=grandmother,le grand-père=grandfather,le mari=husband,la femme=wife / woman,l'enfant=child,les parents=parents,la famille=family,l'ami=friend (m),l'amie=friend (f)",
+"A1|Food|🍎|la pomme=apple,la poire=pear,la banane=banana,l'orange=orange (fruit),le pain=bread,le fromage=cheese,le lait=milk,l'eau=water,le café=coffee,le thé=tea,le croissant=croissant,le gâteau=cake,le chocolat=chocolate,le sucre=sugar,le sel=salt,le beurre=butter,l'œuf=egg,le riz=rice,les pâtes=pasta,le poulet=chicken,le poisson=fish,la viande=meat,la salade=salad,la soupe=soup,le fruit=fruit,le légume=vegetable,la fraise=strawberry,le raisin=grapes,le citron=lemon,la tomate=tomato",
+"A1|Home|🏠|la maison=house,l'appartement=apartment,la chambre=bedroom,la cuisine=kitchen,la salle de bain=bathroom,la porte=door,la fenêtre=window,la table=table,la chaise=chair,le lit=bed,la clé=key,le jardin=garden,l'escalier=staircase,le mur=wall,le toit=roof,la lampe=lamp",
+"A1|Body|🧍|la tête=head,la main=hand,le pied=foot,l'œil=eye,les yeux=eyes,le nez=nose,la bouche=mouth,les cheveux=hair,le bras=arm,la jambe=leg,le cœur=heart,le dos=back,le visage=face,les dents=teeth",
+"A1|Clothes|👕|le pantalon=trousers,la robe=dress,la chemise=shirt,le manteau=coat,les chaussures=shoes,le chapeau=hat,la jupe=skirt,les chaussettes=socks,le pull=sweater,les lunettes=glasses,le sac=bag,la montre=watch",
+"A1|Animals|🐶|le chien=dog,le chat=cat,l'oiseau=bird,le cheval=horse,la vache=cow,le cochon=pig,le mouton=sheep,le lapin=rabbit,la souris=mouse,le lion=lion,l'éléphant=elephant,le papillon=butterfly",
+"A1|Nature|🌳|l'arbre=tree,la fleur=flower,le soleil=sun,la lune=moon,la mer=sea,la montagne=mountain,la rivière=river,le ciel=sky,la pluie=rain,la neige=snow,le vent=wind,la forêt=forest,le lac=lake,la plage=beach",
+"A1|Time|🕐|aujourd'hui=today,demain=tomorrow,hier=yesterday,maintenant=now,le matin=morning,le soir=evening,la nuit=night,le jour=day,la semaine=week,le mois=month,l'année=year,l'heure=hour / time,lundi=Monday,mardi=Tuesday,mercredi=Wednesday,jeudi=Thursday,vendredi=Friday,samedi=Saturday,dimanche=Sunday",
+"A1|School|🎒|l'école=school,le livre=book,le cahier=notebook,le stylo=pen,le crayon=pencil,le professeur=teacher,l'élève=student,la leçon=lesson,le mot=word,la question=question,la réponse=answer,le devoir=homework,l'examen=exam,la classe=class",
+"A1|Basic verbs|⚡|être=to be,avoir=to have,aller=to go,faire=to do / make,parler=to speak,manger=to eat,boire=to drink,dormir=to sleep,travailler=to work,regarder=to watch,écouter=to listen,aimer=to like / love,habiter=to live (reside),venir=to come,voir=to see,savoir=to know (fact),vouloir=to want,pouvoir=to be able,acheter=to buy,vendre=to sell",
+"A1|Adjectives|✨|grand=big,petit=small,bon=good,mauvais=bad,beau=beautiful,nouveau=new,vieux=old,jeune=young,heureux=happy,triste=sad,rapide=fast,lent=slow,chaud=hot,froid=cold,facile=easy,difficile=difficult,cher=expensive,propre=clean,sale=dirty,fort=strong",
+"A2|Shopping|🛍️|le magasin=shop,le marché=market,le prix=price,l'argent=money,la carte=card,le reçu=receipt,la réduction=discount,la taille=size,essayer=to try on,la caisse=checkout,le vendeur=salesman,la vendeuse=saleswoman,gratuit=free (no cost),payer=to pay,la boulangerie=bakery,la pharmacie=pharmacy,le supermarché=supermarket,la boutique=small shop",
+"A2|Transport|🚌|le bus=bus,le train=train,la voiture=car,le vélo=bicycle,l'avion=plane,le bateau=boat,la gare=train station,l'aéroport=airport,le billet=ticket,le voyage=trip,la rue=street,le pont=bridge,le quartier=neighbourhood,la ville=city,le village=village,la carte (plan)=map,à gauche=on the left,à droite=on the right,tout droit=straight ahead,près de=near,loin de=far from,l'ascenseur=lift / elevator",
+"A2|Housing|🛋️|le loyer=rent,le salon=living room,le balcon=balcony,le garage=garage,le voisin=neighbour (m),la voisine=neighbour (f),le rez-de-chaussée=ground floor,l'étage=floor / storey,déménager=to move house,le meuble=furniture,le canapé=sofa,le réfrigérateur=fridge,le four=oven,la douche=shower,le chauffage=heating,calme=quiet,bruyant=noisy",
+"A2|Work|💼|le travail=work,le bureau=office,le patron=boss,l'employé=employee,le collègue=colleague,la réunion=meeting,le salaire=salary,le congé=leave / holiday,chercher=to look for,commencer=to start,finir=to finish,le projet=project,le client=customer / client,le métier=profession,la retraite=retirement,embaucher=to hire",
+"A2|Health|🏥|le médecin=doctor,l'hôpital=hospital,malade=ill,la douleur=pain,le médicament=medicine,la fièvre=fever,le rhume=cold (illness),fatigué=tired,la santé=health,le dentiste=dentist,le rendez-vous=appointment,guérir=to heal / recover",
+"A2|Weather|🌦️|le temps=weather / time,le nuage=cloud,l'orage=storm,ensoleillé=sunny,nuageux=cloudy,la température=temperature,le degré=degree,il fait chaud=it's hot,il fait froid=it's cold,il pleut=it's raining,il neige=it's snowing,le printemps=spring,l'été=summer,l'automne=autumn,l'hiver=winter",
+"A2|Daily life|🌅|se lever=to get up,se coucher=to go to bed,se doucher=to shower,s'habiller=to get dressed,le petit déjeuner=breakfast,le déjeuner=lunch,le dîner=dinner,quotidien=daily / everyday,chaque jour=every day,souvent=often,toujours=always,jamais=never,parfois=sometimes,d'habitude=usually,tôt=early,tard=late",
+"A2|Verbs|⚡|prendre=to take,mettre=to put,donner=to give,trouver=to find,demander=to ask,répondre=to answer,ouvrir=to open,fermer=to close,attendre=to wait,partir=to leave,arriver=to arrive,rester=to stay,rentrer=to go home,sortir=to go out,monter=to go up,descendre=to go down,écrire=to write,lire=to read,apprendre=to learn,comprendre=to understand,annuler=to cancel,rappeler=to call back / remind,réserver=to book,inviter=to invite,visiter=to visit,voyager=to travel,conduire=to drive,nager=to swim,courir=to run,jouer=to play,chanter=to sing,danser=to dance,cuisiner=to cook,nettoyer=to clean,aider=to help,choisir=to choose,préférer=to prefer,espérer=to hope,penser=to think,croire=to believe",
+"A2|Places|📍|le restaurant=restaurant,le café (lieu)=café,le parc=park,le musée=museum,le cinéma=cinema,la bibliothèque=library,la poste=post office,la banque=bank,l'hôtel=hotel,la plage (lieu)=beach place,le centre-ville=city centre,la campagne=countryside,l'île=island,le port=port / harbour,la place=square / seat",
+"B1|Workplace|💻|l'entreprise=company,le contrat=contract,l'expérience=experience,la formation=training,le diplôme=diploma / degree,le candidat=candidate,l'entretien=interview,la tâche=task,le délai=deadline,l'équipe=team,le responsable=manager / person in charge,améliorer=to improve,gérer=to manage,réussir=to succeed,échouer=to fail,l'objectif=goal / objective,le résultat=result,la décision=decision,proposer=to suggest,accepter=to accept,refuser=to refuse",
+"B1|Opinions|💬|à mon avis=in my opinion,je pense que=I think that,je trouve que=I find that,d'accord=agreed / okay,pas d'accord=disagree,peut-être=maybe,sûrement=surely,heureusement=fortunately,malheureusement=unfortunately,en fait=in fact,par exemple=for example,donc=therefore,alors=so / then,mais=but,parce que=because,cependant=however,en revanche=on the other hand,de plus=moreover,enfin=finally,d'abord=first of all",
+"B1|Society|🌍|la société=society,le gouvernement=government,la loi=law,le droit=right / law,la liberté=freedom,l'égalité=equality,la sécurité=safety / security,l'environnement=environment,la pollution=pollution,le recyclage=recycling,l'énergie=energy,le climat=climate,la population=population,le chômage=unemployment,la pauvreté=poverty,la culture=culture,l'histoire=history,la langue=language,la tradition=tradition,le progrès=progress",
+"B1|Education|🎓|l'université=university,les études=studies,la matière=subject,la note=grade / mark,réviser=to revise,le niveau=level,le cours=course / lesson,enseigner=to teach,la connaissance=knowledge,la compétence=skill,le progrès (études)=progress in studies,obtenir=to obtain,développer=to develop,pratiquer=to practise,la mémoire=memory",
+"B1|Technology|📱|l'ordinateur=computer,le téléphone=phone,l'écran=screen,le clavier=keyboard,le mot de passe=password,le message=message,le courriel=email,le site web=website,télécharger=to download,envoyer=to send,recevoir=to receive,la connexion=connection,le réseau=network,la batterie=battery,allumer=to switch on,éteindre=to switch off",
+"B1|Feelings|😊|content=pleased,inquiet=worried,surpris=surprised,en colère=angry,la peur=fear,la joie=joy,le bonheur=happiness,le stress=stress,la confiance=confidence / trust, fier=proud,déçu=disappointed,étonné=astonished,calme (sentiment)=calm feeling,la honte=shame,l'espoir=hope",
+"B1|Verbs|⚡|devenir=to become,tenir=to hold,laisser=to leave / let,suivre=to follow,connaître=to know (person/place),sentir=to feel / smell,montrer=to show,expliquer=to explain,raconter=to tell (story),décrire=to describe,comparer=to compare,éviter=to avoid,permettre=to allow,empêcher=to prevent,continuer=to continue,arrêter=to stop,changer=to change,créer=to create,produire=to produce,utiliser=to use,besoin de=need of,avoir besoin de=to need,avoir envie de=to feel like,avoir peur de=to be afraid of,faire attention=to pay attention,prendre soin de=to take care of,se souvenir de=to remember,oublier=to forget,promettre=to promise,décider de=to decide to,essayer de=to try to,réussir à=to manage to",
+"B1|Connectors|🔗|depuis=since / for (ongoing),pendant=during / for (duration),avant=before,après=after,quand=when,si=if,que=that,qui=who / which,où=where,dont=whose / of which,lequel=which one,celui-ci=this one,celui-là=that one,chaque=each,tous=all,aucun=none,quelqu'un=someone,quelque chose=something,personne=nobody,rien=nothing,toujours (encore)=still",
+"B2|Argument|⚖️|soutenir=to argue / support,affirmer=to assert,contester=to challenge,convaincre=to convince,prouver=to prove,la preuve=proof,l'argument=argument,le point de vue=point of view,nuancer=to qualify / nuance,remettre en question=to question,il s'agit de=it is about,en ce qui concerne=as for,quant à=as regards,toutefois=nevertheless,néanmoins=nonetheless,par conséquent=consequently,en effet=indeed,d'ailleurs=besides,autrement dit=in other words,en résumé=in summary",
+"B2|Economy|📈|l'économie=economy,le marché (économie)=market economy,la croissance=growth,la crise=crisis,l'investissement=investment,le budget=budget,la dette=debt,l'impôt=tax,le revenu=income,la dépense=expense,le bénéfice=profit,la perte=loss,augmenter=to increase,diminuer=to decrease,le taux=rate,la concurrence=competition,le consommateur=consumer,la production=production,l'industrie=industry,le commerce=trade",
+"B2|Abstract|🧠|la responsabilité=responsibility,la conséquence=consequence,la cause=cause,l'effet=effect,le but=aim / goal,le moyen=means,la manière=way / manner,la qualité=quality,la quantité=quantity,la différence=difference,la ressemblance=similarity,l'avantage=advantage,l'inconvénient=drawback,le risque=risk,le défi=challenge,la solution=solution,le problème=problem,la situation=situation,le contexte=context,l'aspect=aspect",
+"B2|Formal|✉️|veuillez=please (formal),cordialement=kind regards,je vous prie de=I kindly ask you to,suite à=following / further to,en pièce jointe=attached,ci-joint=enclosed,au sein de=within,dans le cadre de=as part of,afin de=in order to,bien que=although,malgré=despite,grâce à=thanks to,à cause de=because of (negative),en dépit de=in spite of,à condition que=provided that,pourvu que=as long as,à moins que=unless,sans que=without,jusqu'à ce que=until,avant que=before (subjunctive)",
+"B2|Verbs|⚡|atteindre=to reach,souligner=to underline / emphasise,signifier=to mean,représenter=to represent,constituer=to constitute,entraîner=to lead to / cause,provoquer=to provoke,favoriser=to promote / favour,renforcer=to strengthen,réduire=to reduce,accroître=to increase (formal),maintenir=to maintain,établir=to establish,fournir=to provide,exiger=to require,supposer=to suppose,admettre=to admit,reconnaître=to recognise,douter=to doubt,regretter=to regret,souhaiter=to wish,il faut que=it is necessary that,il vaut mieux=it is better,il semble que=it seems that,il est possible que=it is possible that,à condition de=on condition of,au lieu de=instead of,plutôt que=rather than,tandis que=whereas,alors que=while / whereas"
+];
+const VOCAB=[];VOCAB_RAW.forEach(line=>{const p=line.split('|');p[3].split(',').forEach(pair=>{const i=pair.lastIndexOf('=');VOCAB.push({level:p[0],cat:p[1],emoji:p[2],fr:pair.slice(0,i).trim(),en:pair.slice(i+1).trim()})})});
+/* ============ GRAMMAR ENGINE DATA ============ */
+// combo: [tile1,tile2,tile3,fullSentence,topic,level]
+const GRAMMAR=[];
+function addG(list,topic,level){list.forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic,level}))}
+// Passé composé with avoir
+[['Je','ai','mangé',"J'ai mangé"],['Tu','as','mangé','Tu as mangé'],['Il','a','mangé','Il a mangé'],['Elle','a','travaillé','Elle a travaillé'],['Nous','avons','travaillé','Nous avons travaillé'],['Vous','avez','visité','Vous avez visité'],['Ils','ont','regardé','Ils ont regardé'],['Elles','ont','chanté','Elles ont chanté'],['Je','ai','fini',"J'ai fini"],['Nous','avons','choisi','Nous avons choisi'],['Tu','as','répondu','Tu as répondu'],['Il','a','attendu','Il a attendu']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Passé composé',level:'A2'}));
+// Passé composé with être (agreement)
+[['Je','suis','parti','Je suis parti'],['Elle','est','partie','Elle est partie'],['Nous','sommes','arrivés','Nous sommes arrivés'],['Vous','êtes','arrivés','Vous êtes arrivés'],['Elles','sont','allées','Elles sont allées'],['Il','est','venu','Il est venu'],['Elle','est','venue','Elle est venue'],['Ils','sont','restés','Ils sont restés'],['Je','suis','né','Je suis né'],['Elle','est','née','Elle est née']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Passé composé (être)',level:'A2'}));
+// Présent
+[['Je','mange','une pomme','Je mange une pomme'],['Tu','parles','français','Tu parles français'],['Il','habite','à Paris','Il habite à Paris'],['Nous','travaillons','ensemble','Nous travaillons ensemble'],['Vous','écoutez','la radio','Vous écoutez la radio'],['Elles','regardent','un film','Elles regardent un film'],['Je','suis','étudiant','Je suis étudiant'],['Elle','est','professeure','Elle est professeure'],['Nous','avons','un chien','Nous avons un chien'],['Ils','ont','faim','Ils ont faim']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Présent',level:'A1'}));
+// Futur proche
+[['Je','vais','partir','Je vais partir'],['Tu','vas','manger','Tu vas manger'],['Elle','va','travailler','Elle va travailler'],['Nous','allons','visiter','Nous allons visiter'],['Vous','allez','apprendre','Vous allez apprendre'],['Ils','vont','voyager','Ils vont voyager']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Futur proche',level:'A2'}));
+// Futur simple
+[['Je','irai','demain',"J'irai demain"],['Tu','mangeras','bientôt','Tu mangeras bientôt'],['Il','travaillera','ici','Il travaillera ici'],['Nous','irons','au marché','Nous irons au marché'],['Vous','aurez','le temps','Vous aurez le temps'],['Elles','seront','contentes','Elles seront contentes'],['Je','ferai','mes devoirs','Je ferai mes devoirs'],['Nous','verrons','la tour','Nous verrons la tour']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Futur simple',level:'A2'}));
+// Imparfait
+[['Je','mangeais','souvent','Je mangeais souvent'],['Tu','parlais','lentement','Tu parlais lentement'],['Il','faisait','beau','Il faisait beau'],['Nous','habitions','à Lyon','Nous habitions à Lyon'],['Vous','étiez','jeunes','Vous étiez jeunes'],['Elles','avaient','un jardin','Elles avaient un jardin'],['Quand j\'étais','enfant','je jouais',"Quand j'étais enfant, je jouais"]].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Imparfait',level:'A2'}));
+// Conditionnel présent
+[['Je','voudrais','un café','Je voudrais un café'],['Tu','pourrais','m\'aider','Tu pourrais m\'aider'],['Elle','aimerait','voyager','Elle aimerait voyager'],['Nous','irions','en France','Nous irions en France'],['Vous','devriez','réviser','Vous devriez réviser'],['Ils','seraient','contents','Ils seraient contents'],['Je','mangerais','volontiers','Je mangerais volontiers']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Conditionnel présent',level:'B1'}));
+// Plus-que-parfait
+[['J\'avais','déjà','mangé',"J'avais déjà mangé"],['Elle','était','partie','Elle était partie'],['Nous','avions','fini','Nous avions fini'],['Ils','étaient','arrivés','Ils étaient arrivés'],['Tu','avais','compris','Tu avais compris']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Plus-que-parfait',level:'B1'}));
+// Subjonctif
+[['Il faut que','tu','viennes','Il faut que tu viennes'],['Je veux que','vous','soyez là','Je veux que vous soyez là'],['Bien qu\'il','soit','tard',"Bien qu'il soit tard"],['Pour que','nous','réussissions','Pour que nous réussissions'],['Il est important que','tu','apprennes','Il est important que tu apprennes']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Subjonctif',level:'B1'}));
+// Pronominal / negation / pronouns
+[['Je','me','lève','Je me lève'],['Elle','se','couche','Elle se couche'],['Nous','nous','levons','Nous nous levons'],['Vous','vous','habillez','Vous vous habillez'],['Je','ne sais','pas','Je ne sais pas'],['Elle','ne mange','jamais','Elle ne mange jamais'],['Nous','ne voyons','personne','Nous ne voyons personne'],['Je','le','vois','Je le vois'],['Elle','la','connaît','Elle la connaît'],['Je','lui','parle','Je lui parle'],['Le livre','que','je lis','Le livre que je lis'],['La ville','où','j\'habite',"La ville où j'habite"]].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Pronoms & négation',level:'B1'}));
+// Futur antérieur / conditionnel passé / gérondif
+[['Quand j\'aurai','fini','je partirai',"Quand j'aurai fini, je partirai"],['Elle','aura','terminé','Elle aura terminé'],['J\'aurais','aimé','venir',"J'aurais aimé venir"],['Nous','aurions','dû','partir','Nous aurions dû partir'],['En','mangeant','il parle','En mangeant, il parle'],['En','travaillant','on apprend','En travaillant, on apprend'],['Ayant','fini','il est parti','Ayant fini, il est parti']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Temps avancés',level:'B2'}));
+// Impératif / articles
+[['Écoute','bien','la leçon','Écoute bien la leçon'],['Regardez','la','tour','Regardez la tour'],['Allons','au','marché','Allons au marché'],['Je bois','de l\'','eau',"Je bois de l'eau"],['Elle mange','du','pain','Elle mange du pain'],['Nous avons','des','amis','Nous avons des amis']].forEach(c=>GRAMMAR.push({tiles:c.slice(0,3),full:c[3],topic:'Impératif & articles',level:'A2'}));
+/* ============ SENTENCES ============ */
+// [words[], translation, level, alternatives(optional word orders as strings)]
+const SENTENCES=[
+[['Je','mange','une','pomme'],'I eat an apple','A1'],[['Elle','habite','à','Paris'],'She lives in Paris','A1'],
+[['Nous','parlons','français'],'We speak French','A1'],[['Le','chat','dort','sur','le','lit'],'The cat sleeps on the bed','A1'],
+[['Je','voudrais','un','café'],"I would like a coffee",'A1'],[['Où','est','la','gare'],'Where is the station?','A1'],
+[['Demain','nous','irons','au','marché'],'Tomorrow we will go to the market','A2',[['Nous','irons','au','marché','demain']]],
+[['Hier','j\'ai','visité','le','musée'],'Yesterday I visited the museum','A2'],
+[['Elle','a','fermé','la','fenêtre'],'She closed the window','A2'],
+[['Je','vais','acheter','du','pain'],'I am going to buy bread','A2'],
+[['Nous','avons','travaillé','toute','la','journée'],'We worked all day','A2'],
+[['Il','fait','beau','aujourd\'hui'],'The weather is nice today','A2'],
+[['Je','me','lève','à','sept','heures'],'I get up at seven o\'clock','A2'],
+[['Pouvez-vous','m\'aider','s\'il','vous','plaît'],'Can you help me please?','A2'],
+[['Quand','j\'étais','enfant','je','jouais','dehors'],'When I was a child I played outside','B1'],
+[['Je','pense','que','c\'est','une','bonne','idée'],'I think it is a good idea','B1'],
+[['Bien','qu\'il','pleuve','nous','sortirons'],'Although it is raining we will go out','B1'],
+[['Elle','m\'a','dit','qu\'elle','viendrait'],'She told me she would come','B1'],
+[['Si','j\'avais','le','temps','je','voyagerais'],'If I had time I would travel','B1'],
+[['Il','faut','que','tu','révises','tes','leçons'],'You must revise your lessons','B1'],
+[['Le','livre','que','je','lis','est','intéressant'],'The book I am reading is interesting','B1'],
+[['Depuis','deux','ans','j\'apprends','le','français'],'I have been learning French for two years','B1'],
+[['À','mon','avis','il','faut','protéger','l\'environnement'],'In my opinion we must protect the environment','B2'],
+[['Bien','que','ce','soit','difficile','c\'est','possible'],'Although it is difficult it is possible','B2'],
+[['En','travaillant','régulièrement','on','progresse','vite'],'By working regularly one progresses quickly','B2'],
+[['Je','souhaite','que','vous','réussissiez','votre','examen'],'I hope you pass your exam','B2'],
+[['Quant','à','moi','je','préfère','la','campagne'],'As for me I prefer the countryside','B2'],
+[['Il','est','essentiel','de','pratiquer','chaque','jour'],'It is essential to practise every day','B2']
+];
+/* Listening tense discrimination */
+const TENSE_SETS=[
+{fr:'Je mange',en:'I eat / I am eating'},{fr:"J'ai mangé",en:'I ate / I have eaten'},{fr:'Je mangeais',en:'I was eating / used to eat'},
+{fr:'Je mangerai',en:'I will eat'},{fr:'Je mangerais',en:'I would eat'},{fr:'Je vais manger',en:'I am going to eat'},
+{fr:'Elle part',en:'She leaves'},{fr:'Elle est partie',en:'She left'},{fr:'Elle partait',en:'She was leaving'},
+{fr:'Elle partira',en:'She will leave'},{fr:'Elle partirait',en:'She would leave'},
+{fr:'Nous travaillons',en:'We work'},{fr:'Nous avons travaillé',en:'We worked'},{fr:'Nous travaillions',en:'We were working'},
+{fr:'Nous travaillerons',en:'We will work'},{fr:'Nous travaillerions',en:'We would work'}
+];
+const CONFUSED=[['le quartier','quotidien'],['l\'escalier','l\'ascenseur'],['annuler','rappeler'],['depuis','pendant'],['la librairie','la bibliothèque'],['attendre','assister à']];
+/* ============ LEVELS (60) ============ */
+const CHAPTERS={A1:{name:'French Village',topics:['Greetings','Food','Family','Colours & Numbers','Home','Animals','Present tense','Sentence basics','Listening basics','Daily routine','School','Nature','Clothes','Body','A1 Review']},
+A2:{name:'Parisian Neighbourhood',topics:['Shopping','Passé composé','Transport','Imparfait','Housing','Futur proche','Work','Health','Futur simple','Directions','Weather','Pronominal verbs','Daily conversations','Listening tenses','A2 Review']},
+B1:{name:'French City Adventure',topics:['Workplace','Conditionnel','Opinions','Plus-que-parfait','Connectors','Subjonctif','Pronouns','Negation','Technology','Society','Education','Feelings','TCF scenarios','Listening long','B1 Review']},
+B2:{name:'Advanced French Journey',topics:['Argument','Futur antérieur','Economy','Conditionnel passé','Formal writing','Abstract ideas','Nuance','Advanced listening','Connectors advanced','Gérondif','Debate','TEF opinions','Formal messages','Precision vocab','B2 Review']}};
+const MODES=['vocab','grammar','listening','sentence'];
+const LEVELS=[];let _ln=0;
+['A1','A2','B1','B2'].forEach(cefr=>{CHAPTERS[cefr].topics.forEach((topic,i)=>{_ln++;LEVELS.push({n:_ln,cefr,topic,mode:MODES[(i+_ln)%4],target:5+Math.floor(i/3),moves:16+Math.floor(i/2),chapter:CHAPTERS[cefr].name})})});
+/* ============ STATE / SAVE ============ */
+const SAVE_KEY='bonjourCrushSaveV1';
+let S=null;
+function defaultState(){return{v:1,cefr:'A2',coins:0,stars:{},unlocked:1,settings:{sound:true,music:false,reduced:false,subtitles:true,voice:'fr-FR',goal:'NCLC 5'},skills:{vocab:{c:0,a:0},grammar:{c:0,a:0},listening:{c:0,a:0},sentence:{c:0,a:0},speaking:{c:0,a:0},writing:{c:0,a:0}},words:{},grammarStats:{},confusions:{},history:[],dailyDone:'',profileName:'Learner'}}
+function loadSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);S=Object.assign(defaultState(),d);S.settings=Object.assign(defaultState().settings,d.settings||{});S.skills=Object.assign(defaultState().skills,d.skills||{});return}}catch(e){}S=defaultState()}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}refreshPills()}
+function totalStars(){return Object.values(S.stars).reduce((a,b)=>a+b,0)}
+function refreshPills(){document.querySelectorAll('#coinPill,.coinMirror').forEach(e=>e.textContent=S.coins);document.querySelectorAll('#starPill,.starMirror').forEach(e=>e.textContent=totalStars())}
+/* ============ HELPERS / AUDIO ============ */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);const ri=(a,b)=>Math.floor(rnd(a,b+1));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sample(a,n){return shuffle(a).slice(0,n)}
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||2200)}
+let AC=null;function beep(f,d,type,vol){if(!S.settings.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}catch(e){}}
+function sfx(name){if(name==='pop'){beep(660,.12,'sine',.15);setTimeout(()=>beep(990,.15,'sine',.12),70)}else if(name==='bad')beep(180,.25,'sawtooth',.06);else if(name==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.14),i*130))}else if(name==='tap')beep(440,.06,'sine',.06);else if(name==='combo'){[784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.12),i*80))}}
+function vibrate(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+let musicTimer=null;function setMusic(on){clearInterval(musicTimer);if(on&&S.settings.sound){const notes=[392,440,494,587,494,440];let i=0;musicTimer=setInterval(()=>beep(notes[i++%notes.length],.5,'triangle',.03),650)}}
+function speakFR(text,slow){try{const u=new SpeechSynthesisUtterance(text.replace(/^(le|la|les|l')\s*/i,''));u.lang=S.settings.voice;u.rate=slow?.55:.92;const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang===S.settings.voice)||vs.find(v=>v.lang&&v.lang.startsWith('fr'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Audio not available on this device')}}
+function norm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+/* adaptive word stats */
+function wordStat(fr){if(!S.words[fr])S.words[fr]={c:0,a:0,hints:0,replays:0,last:0,mastery:0,rt:0};return S.words[fr]}
+function recordWord(fr,ok,rt){const w=wordStat(fr);w.a++;if(ok)w.c++;w.last=Date.now();if(rt)w.rt=Math.round((w.rt+rt)/2);w.mastery=Math.max(0,Math.min(100,Math.round(w.c/Math.max(1,w.a)*100)- (ok?0:5))); }
+function dueWords(cefr,n){const now=Date.now();return VOCAB.filter(w=>w.level===cefr).map(w=>({w,st:S.words[w.fr]})).sort((x,y)=>{const score=s=>!s?50:(s.mastery<60?100-s.mastery:Math.min(40,(now-s.last)/86400000));return score(y.st)-score(x.st)}).slice(0,n).map(x=>x.w)}
+function skillPct(k){const s=S.skills[k];return s&&s.a?Math.round(s.c/s.a*100):0}
+function recordSkill(k,ok){if(!S.skills[k])S.skills[k]={c:0,a:0};S.skills[k].a++;if(ok)S.skills[k].c++}
+/* ============ NAVIGATION ============ */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('scr-'+id).classList.add('on');refreshPills();if(id==='map')renderMap();if(id==='progress')renderProgress();if(id==='welcome')renderWelcome()}
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{sfx('tap');const n=b.dataset.nav;if(n==='profile')showProfile();else if(n==='settings')showSettings();else if(n==='daily')startDaily();else show(n)});
+function renderWelcome(){const row=$('cefrRow');row.innerHTML='';['A1','A2','B1','B2'].forEach(c=>{const b=document.createElement('button');b.className='chip'+(S.cefr===c?' sel':'');b.textContent=c;b.onclick=()=>{S.cefr=c;save();renderWelcome();toast(c+' — '+CHAPTERS[c].name)};row.appendChild(b)});refreshPills()}
+$('btnPlay').onclick=()=>{sfx('pop');show('map')};
+$('btnModes').onclick=()=>show('modes');
+$('btnContinue').onclick=()=>startLevel(Math.min(S.unlocked,LEVELS.length));
+document.querySelectorAll('.modecard').forEach(c=>c.onclick=()=>{const mode=c.dataset.mode;const lv=LEVELS.find(l=>l.mode===mode&&l.cefr===S.cefr&&l.n<=S.unlocked)||LEVELS.find(l=>l.mode===mode&&l.n<=S.unlocked)||LEVELS.find(l=>l.mode===mode);startLevel(lv.n)});
+function startDaily(){const today=new Date().toISOString().slice(0,10);const seed=[...today].reduce((a,ch)=>a+ch.charCodeAt(0),0);const lv=LEVELS[seed%Math.min(S.unlocked,LEVELS.length)];toast('📅 Daily Challenge — Level '+lv.n);startLevel(lv.n,true)}
+/* ============ MAP ============ */
+function renderMap(){$('mapBanner').innerHTML=S.cefr+' Journey<br><small>'+CHAPTERS[S.cefr].name+'</small>';
+ const inner=$('mapInner');inner.innerHTML='';
+ const H=2600;let path='';const pts=LEVELS.map((l,i)=>{const y=H-90-i*(H-180)/(LEVELS.length-1);const x=50+38*Math.sin(i*1.15);return{x,y,l}});
+ path='M'+pts.map(p=>(p.x*4.3)+' '+p.y).join(' L');
+ inner.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 430 ${H}" preserveAspectRatio="none" style="position:absolute;inset:0"><path d="${path}" fill="none" stroke="#f5deb3" stroke-width="34" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#e8c98a" stroke-width="34" stroke-dasharray="4 26" stroke-linecap="round"/></svg>`;
+ const deco=['🏡','🌳','☕','🌸','🏰','🌲','⛲','🥐','🗼','🌻','🏠','🌉'];
+ pts.forEach((p,i)=>{if(i%15===0){const t=document.createElement('div');t.className='chapterTag';t.style.left='50%';t.style.top=(p.y+58)+'px';t.textContent=p.l.cefr+' · '+p.l.chapter;inner.appendChild(t)}
+  const d=document.createElement('div');d.className='mapdeco';d.textContent=deco[i%deco.length];d.style.left=(p.x>50?12:88)+'%';d.style.top=p.y+'px';inner.appendChild(d);
+  const b=document.createElement('button');const locked=p.l.n>S.unlocked;const st=S.stars[p.l.n]||0;
+  b.className='node'+(locked?' locked':'')+(p.l.n===S.unlocked?' current':'');
+  b.style.left=p.x+'%';b.style.top=p.y+'px';
+  b.style.background=locked?'':`linear-gradient(180deg,${['#64b5f6','#ba68c8','#4fc3f7','#81c784'][i%4]},${['#1565c0','#7b2ff7','#0288d1','#2e7d32'][i%4]})`;
+  b.innerHTML=(locked?'🔒':p.l.n)+(st?`<span class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span>`:'');
+  b.title='Level '+p.l.n+' '+p.l.topic;
+  b.onclick=()=>{if(locked){toast('🔒 Finish level '+(p.l.n-1)+' first');sfx('bad')}else startLevel(p.l.n)};
+  inner.appendChild(b)});
+ const cur=pts[Math.min(S.unlocked,LEVELS.length)-1];setTimeout(()=>{$('mapWrap').scrollTop=cur.y-$('mapWrap').clientHeight/2},60)}
+/* ============ GAME ENGINE ============ */
+const TILE_COLORS=[['#ff8fab','#e91e63'],['#ffb74d','#f57c00'],['#ba68c8','#7b2ff7'],['#64b5f6','#1565c0'],['#81c784','#2e7d32'],['#4dd0e1','#00838f'],['#f06292','#ad1457'],['#ffd54f','#f9a825']];
+let G=null;let tileSeq=0;
+function mkTile(label,kind,group,opts){opts=opts||{};return{id:++tileSeq,label,kind,group,color:opts.color||ri(0,7),emoji:opts.emoji||'',sub:opts.sub||'',word:opts.word||null,combo:opts.combo||null}}
+function startLevel(n,isDaily){const lv=LEVELS[n-1];G={lv,mode:lv.mode,moves:lv.moves,target:lv.target,done:0,score:0,combo:0,selected:[],board:[],cols:5,locked:false,mistakes:0,hints:0,started:Date.now(),mastered:[],isDaily:!!isDaily,listenTarget:null,sentence:null,sentenceIdx:0,built:[],bonus:0};
+ show('game');$('gameTitle').textContent='Level '+lv.n+' — '+lv.topic;$('sentenceStrip').style.display=lv.mode==='sentence'?'flex':'none';
+ buildBoard();updateHUD();
+ const ins={vocab:'🎯 Match 3: picture + French + English!',grammar:'🎯 Tap 3 tiles in order to build the correct form!',listening:'🎧 Listen, then tap the right tile!',sentence:'🧩 Tap the words in the right order!'}[lv.mode];
+ $('instruction').textContent=ins;if(lv.mode==='listening')nextListening(true)}
+function poolWords(){let pool=VOCAB.filter(w=>w.level===G.lv.cefr);if(pool.length<20)pool=VOCAB;const due=dueWords(G.lv.cefr,4);const rest=sample(pool.filter(w=>!due.includes(w)),30);return shuffle(due.concat(rest))}
+function vocabTiles(words){const tiles=[];words.forEach((w,i)=>{const col=i%8;tiles.push(mkTile('', 'pic',w.fr,{emoji:w.emoji,color:col,word:w}));tiles.push(mkTile(w.fr,'fr',w.fr,{color:col,word:w,sub:w.cat}));const hideEn=(G.lv.cefr==='B1'||G.lv.cefr==='B2')&&Math.random()<.5;tiles.push(mkTile(hideEn?'🔊 écoute':w.en,'en',w.fr,{color:col,word:w,sub:hideEn?'tap Listen':'English'}))});return tiles}
+function grammarPool(){let pool=GRAMMAR.filter(g=>g.level===G.lv.cefr);if(pool.length<10)pool=GRAMMAR.concat(GRAMMAR);return shuffle(pool)}
+function buildBoard(){G.selected=[];G.built=[];renderStrip();
+ if(G.mode==='vocab'){G.cols=5;G.board=shuffle(vocabTiles(poolWords().slice(0,10)))}
+ else if(G.mode==='grammar'){G.cols=5;const combos=grammarPool().slice(0,10);G.board=[];combos.forEach((c,i)=>c.tiles.forEach((t,j)=>G.board.push(mkTile(t,'gram',c.full,{color:[3,1,2][j],combo:c,sub:['who','verb','form'][j]}))));G.board=shuffle(G.board)}
+ else if(G.mode==='listening'){G.cols=5;G.board=[]}
+ else if(G.mode==='sentence'){G.cols=5;nextSentence(true)}
+ renderBoard()}
+function renderBoard(popIds){const b=$('board');b.style.gridTemplateColumns=`repeat(${G.cols},1fr)`;b.innerHTML='';
+ G.board.forEach((t,i)=>{if(!t){const e=document.createElement('div');b.appendChild(e);return}
+  const btn=document.createElement('button');btn.className='tile'+(G.selected.includes(t.id)?' sel':'')+((popIds&&popIds.includes(t.id))?' pop':'');
+  const c=TILE_COLORS[t.color%8];btn.style.background=`linear-gradient(180deg,${c[0]},${c[1]})`;
+  btn.innerHTML=t.kind==='pic'?`<span class="pic">${t.emoji}</span>`:t.label+(t.sub?`<small>${t.sub}</small>`:'');
+  btn.onclick=()=>onTile(t,i,btn);b.appendChild(btn)})}
+function updateHUD(){$('movesNum').textContent=G.moves;$('objText').textContent=G.done+'/'+G.target;$('scoreText').textContent=G.score;$('progFill').style.width=Math.min(100,G.done/G.target*100)+'%';$('comboPill').style.display=G.combo>1?'':'none';$('comboText').textContent=G.combo}
+function gain(points,x,y){G.score+=points;updateHUD()}
+function particlesAt(el){if(S.settings.reduced)return;const r=el.getBoundingClientRect(),pr=$('phone').getBoundingClientRect();for(let i=0;i<14;i++){const p=document.createElement('div');p.className='particle';p.style.background=['#ffd54f','#ff4f9a','#64b5f6','#7ee787'][i%4];p.style.left=(r.left-pr.left+r.width/2)+'px';p.style.top=(r.top-pr.top+r.height/2)+'px';$('phone').appendChild(p);const dx=rnd(-70,70),dy=rnd(-90,30);p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx}px,${dy+60}px) scale(.2)`,opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>p.remove()}}
+function clearTiles(ids,cb){G.locked=true;const btns=[...$('board').children];G.board.forEach((t,i)=>{if(t&&ids.includes(t.id)&&btns[i]){btns[i].classList.add('clearing');particlesAt(btns[i])}});sfx(G.combo>1?'combo':'pop');vibrate(30);
+ setTimeout(()=>{G.board=G.board.map(t=>t&&ids.includes(t.id)?null:t);gravityRefill();G.locked=false;renderBoard();if(cb)cb();checkEnd()},S.settings.reduced?60:340)}
+function gravityRefill(){const cols=G.cols,rows=Math.ceil(G.board.length/cols);
+ for(let c=0;c<cols;c++){const col=[];for(let r=rows-1;r>=0;r--){const t=G.board[r*cols+c];if(t)col.push(t)}for(let r=rows-1,i=0;r>=0;r--,i++)G.board[r*cols+c]=col[i]||null}
+ const empties=G.board.filter(t=>!t).length;if(!empties)return;
+ let fresh=[];
+ if(G.mode==='vocab'){const need=Math.max(1,Math.round(empties/3));fresh=vocabTiles(poolWords().slice(0,need))}
+ else if(G.mode==='grammar'){const need=Math.max(1,Math.round(empties/3));grammarPool().slice(0,need).forEach(c=>c.tiles.forEach((t,j)=>fresh.push(mkTile(t,'gram',c.full,{color:[3,1,2][j],combo:c,sub:['who','verb','form'][j]}))))}
+ else if(G.mode==='listening'){fresh=Array.from({length:empties},()=>listeningTile())}
+ else fresh=Array.from({length:empties},()=>mkTile(sample(['⭐','🍬','🥐','🗼','🌸'],1)[0],'deco','deco',{color:ri(0,7)}));
+ fresh=shuffle(fresh);let fi=0;G.board=G.board.map(t=>t||fresh[fi++]||mkTile('⭐','deco','deco',{}));
+ if(!hasSolution()){G.board=shuffle(G.board);if(!hasSolution())buildBoard()}}
+function hasSolution(){if(!G||G.mode==='listening'||G.mode==='sentence')return true;const counts={};G.board.forEach(t=>{if(t)counts[t.group]=(counts[t.group]||0)+1});return Object.values(counts).some(v=>v>=3)}
+function wrongMove(msg,btn){G.mistakes++;G.combo=0;G.moves--;sfx('bad');vibrate([40,40,40]);if(btn){btn.classList.add('wrong');setTimeout(()=>btn.classList.remove('wrong'),400)}if(msg)toast(msg);updateHUD();checkEnd()}
+function correctMatch(points){G.done++;G.combo++;gain(points*(G.combo>1?G.combo:1));updateHUD()}
+function checkEnd(){if(!G||G.locked)return;if(G.done>=G.target)levelComplete();else if(G.moves<=0)levelFailed()}
+function onTile(t,i,btn){if(!G||G.locked)return;sfx('tap');
+ if(G.mode==='vocab')vocabTap(t,btn);else if(G.mode==='grammar')grammarTap(t,btn);else if(G.mode==='listening')listeningTap(t,btn);else sentenceTap(t,btn)}
+/* ---- Vocabulary ---- */
+function vocabTap(t,btn){if(G.selected.includes(t.id)){G.selected=G.selected.filter(x=>x!==t.id);renderBoard();return}
+ G.selected.push(t.id);renderBoard();if(G.selected.length<3)return;
+ const sel=G.board.filter(x=>x&&G.selected.includes(x.id));const groups=[...new Set(sel.map(x=>x.group))];const kinds=[...new Set(sel.map(x=>x.kind))];
+ if(groups.length===1&&kinds.length===3){const w=sel[0].word;recordSkill('vocab',true);recordWord(w.fr,true,Date.now()-G.started);G.mastered.push(w.fr);speakFR(w.fr);toast('✔ '+w.fr+' = '+w.en);const ids=G.selected.slice();G.selected=[];correctMatch(30);clearTiles(ids)}
+ else{recordSkill('vocab',false);sel.forEach(x=>{if(x.word)recordWord(x.word.fr,false)});if(groups.length>1){const k=groups.sort().join(' ↔ ');S.confusions[k]=(S.confusions[k]||0)+1}
+  G.selected=[];wrongMove('🤔 Not a match — picture + French + English of the SAME word');renderBoard()}}
+/* ---- Grammar ---- */
+function grammarTap(t,btn){if(G.selected.includes(t.id)){G.selected=G.selected.filter(x=>x!==t.id);renderBoard();return}
+ G.selected.push(t.id);renderBoard();if(G.selected.length<3)return;
+ const sel=G.selected.map(id=>G.board.find(x=>x&&x.id===id));const labels=sel.map(x=>x.label);
+ const combo=GRAMMAR.find(c=>c.tiles.join('|')===labels.join('|'));
+ if(combo){recordSkill('grammar',true);const gs=S.grammarStats[combo.topic]||(S.grammarStats[combo.topic]={c:0,a:0});gs.a++;gs.c++;speakFR(combo.full);toast('✔ « '+combo.full+' »');const ids=G.selected.slice();G.selected=[];correctMatch(40);clearTiles(ids)}
+ else{recordSkill('grammar',false);const topic=G.lv.topic;const gs=S.grammarStats[topic]||(S.grammarStats[topic]={c:0,a:0});gs.a++;
+  // find intended combo sharing first tile for feedback
+  const near=GRAMMAR.find(c=>c.tiles[0]===labels[0]);G.selected=[];wrongMove(near?'🤔 Try: « '+near.full+' »':'🤔 Wrong combination — check subject + verb + form');renderBoard()}}
+/* ---- Listening ---- */
+function listeningTile(){const useTense=Math.random()<.45;if(useTense){const t=sample(TENSE_SETS,1)[0];return mkTile(t.en,'listen',t.fr,{color:ri(0,7),sub:'meaning'})}
+ const w=sample(VOCAB.filter(x=>x.level===G.lv.cefr).length?VOCAB.filter(x=>x.level===G.lv.cefr):VOCAB,1)[0];return mkTile('', 'pic',w.fr,{emoji:w.emoji,color:ri(0,7),word:w,sub:w.en})}
+function nextListening(first){const tiles=[];const seen=new Set();let guard=0;
+ while(tiles.length<20&&guard++<300){const t=listeningTile();if(seen.has(t.group))continue;seen.add(t.group);tiles.push(t)}
+ G.board=shuffle(tiles);G.listenTarget=sample(tiles,1)[0];renderBoard();
+ $('instruction').innerHTML='🎧 Listen… tap the right tile!'+(S.settings.subtitles?'':'');
+ const tgt=G.listenTarget;setTimeout(()=>{if(G&&G.listenTarget===tgt)speakFR(tgt.group)},first?500:150)}
+function listeningTap(t,btn){if(t.group===G.listenTarget.group){recordSkill('listening',true);if(t.word)recordWord(t.word.fr,true);toast('✔ '+G.listenTarget.group);correctMatch(30);const id=t.id;clearTiles([id],()=>{if(G.done<G.target)nextListening()})}
+ else{recordSkill('listening',false);if(t.word)recordWord(t.word.fr,false);wrongMove('👂 Listen again…');const lt=G.listenTarget;setTimeout(()=>{if(G&&G.listenTarget===lt)speakFR(lt.group,true)},600)}}
+/* ---- Sentence ---- */
+function nextSentence(first){const pool=SENTENCES.filter(s=>s[2]===G.lv.cefr);const s=sample(pool.length?pool:SENTENCES,1)[0];G.sentence=s;G.built=[];
+ const words=s[0].map(w=>mkTile(w,'word',w,{color:2}));const distract=sample(VOCAB,Math.max(3,15-words.length)).map(w=>mkTile(w.fr.replace(/^(le|la|les|l')\s*/i,''),'distract','x'+Math.random(),{color:ri(0,7)}));
+ G.board=shuffle(words.concat(distract).slice(0,20));renderStrip();if(!first)renderBoard();
+ $('instruction').textContent='🧩 Build: “'+s[1]+'”'}
+function renderStrip(){const st=$('sentenceStrip');if(!G||G.mode!=='sentence')return;st.innerHTML=G.built.length?G.built.map(w=>`<span class="w">${w}</span>`).join(''):'<span style="opacity:.5">Tap words in order…</span>'}
+function sentenceTap(t,btn){const expected=G.sentence[0][G.built.length];
+ const altOk=(G.sentence[3]||[]).some(alt=>alt[G.built.length]===t.label&&alt.slice(0,G.built.length).join(' ')===G.built.join(' '));
+ if(t.label===expected||altOk){G.built.push(t.label);sfx('pop');const id=t.id;G.board=G.board.map(x=>x&&x.id===id?null:x);renderBoard();renderStrip();
+  if(G.built.length>=G.sentence[0].length){recordSkill('sentence',true);const full=G.built.join(' ');speakFR(full);toast('✔ « '+full+' »');correctMatch(50);setTimeout(()=>{if(G.done<G.target){nextSentence();renderBoard()}checkEnd()},700)}}
+ else{recordSkill('sentence',false);wrongMove('🤔 Next word is not “'+t.label+'”')}}
+/* ============ POWER-UPS ============ */
+function findHintIds(){if(G.mode==='vocab'||G.mode==='grammar'){const byGroup={};G.board.forEach(t=>{if(t)(byGroup[t.group]=byGroup[t.group]||[]).push(t)});
+  for(const g in byGroup){if(G.mode==='vocab'&&byGroup[g].length>=3&&new Set(byGroup[g].map(t=>t.kind)).size===3)return byGroup[g].slice(0,3).map(t=>t.id);
+   if(G.mode==='grammar'){const combo=GRAMMAR.find(c=>c.full===g);if(combo){const ids=combo.tiles.map(label=>{const t=G.board.find(x=>x&&x.group===g&&x.label===label);return t?t.id:null});if(ids.every(Boolean))return ids}}}}
+ if(G.mode==='listening'&&G.listenTarget)return[G.listenTarget.id];
+ if(G.mode==='sentence'){const exp=G.sentence[0][G.built.length];const t=G.board.find(x=>x&&x.label===exp);return t?[t.id]:[]}
+ return[]}
+$('pwHint').onclick=()=>{if(!G||G.locked)return;G.hints++;const ids=findHintIds();if(!ids.length){toast('No hint — try Shuffle');return}
+ if(G.mode==='vocab'){const t=G.board.find(x=>x&&ids.includes(x.id));if(t&&t.word)wordStat(t.word.fr).hints++}
+ renderBoard();const btns=[...$('board').children];G.board.forEach((t,i)=>{if(t&&ids.includes(t.id)&&btns[i])btns[i].classList.add('hintGlow')});
+ toast(G.mode==='grammar'?'💡 Tap these 3 in order: subject → verb → form':'💡 These tiles help you!');sfx('tap')};
+$('pwShuffle').onclick=()=>{if(!G||G.locked)return;let tries=0;do{G.board=shuffle(G.board);tries++}while(!hasSolution()&&tries<20);if(!hasSolution())buildBoard();renderBoard();toast('🔀 Shuffled — still solvable!');sfx('pop')};
+$('pwListen').onclick=()=>{if(!G)return;if(G.mode==='listening'&&G.listenTarget){wordStat(G.listenTarget.group).replays++;speakFR(G.listenTarget.group)}
+ else if(G.selected.length){const t=G.board.find(x=>x&&x.id===G.selected[0]);if(t)speakFR(t.word?t.word.fr:t.label)}
+ else if(G.mode==='sentence')speakFR(G.sentence[0].join(' '));
+ else{const w=sample(poolWords(),1)[0];speakFR(w.fr);toast('🔊 '+w.fr+' = '+w.en)}};
+$('pwBomb').onclick=()=>{if(!G||G.locked)return;const w=sample(poolWords(),1)[0];const opts=shuffle([w].concat(sample(VOCAB.filter(x=>x.fr!==w.fr),2)));
+ showModal(`<h2>💣 Grammar Bomb</h2><p style="font-weight:800">Answer to blast a group!<br>What does <b>« ${w.fr} »</b> mean?</p>`+opts.map(o=>`<button class="btn purple" style="display:block;width:100%;margin:8px 0" data-bomb="${o.en}">${o.en}</button>`).join('')+`<button class="btn small" onclick="closeModal()">Cancel</button>`);
+ document.querySelectorAll('[data-bomb]').forEach(b=>b.onclick=()=>{closeModal();if(b.dataset.bomb===w.en){recordSkill('vocab',true);const ids=findHintIds();if(ids.length&&G.mode!=='listening'&&G.mode!=='sentence'){toast('💥 Boom! Group cleared');correctMatch(30);clearTiles(ids)}else{gain(50);toast('💥 +50 bonus!')}}else{recordSkill('vocab',false);toast('🤔 It means “'+w.en+'”');sfx('bad')}})};
+$('pwVoice').onclick=()=>{if(!G)return;const w=G.mode==='listening'&&G.listenTarget?{fr:G.listenTarget.group,en:''}:sample(poolWords(),1)[0];
+ showModal(`<h2>🎤 Say it in French</h2><p style="font-size:26px;font-weight:900">« ${w.fr} »</p><p style="font-weight:700">${w.en||''}</p>
+ <button class="btn small purple" id="voiceExample">🔊 Hear example</button>
+ <button class="micBtn" id="voiceMic">🎤</button><p id="voiceResult" style="font-weight:800">Tap the mic and speak. Bonus if we recognise the words.<br><small>Word recognition only — not a pronunciation score.</small></p>
+ <button class="btn small" onclick="closeModal()">Close</button>`);
+ $('voiceExample').onclick=()=>speakFR(w.fr);
+ $('voiceMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const res=$('voiceResult');
+  if(!SR){res.innerHTML='🎤 Speech recognition is not available in this browser.<br>Say it aloud 3 times, then tap Close — speaking practice still counts!';recordSkill('speaking',true);return}
+  const rec=new SR();rec.lang=S.settings.voice;rec.interimResults=false;$('voiceMic').classList.add('listening');res.textContent='👂 Listening…';
+  rec.onresult=e=>{const heard=e.results[0][0].transcript;$('voiceMic').classList.remove('listening');
+   const target=norm(w.fr.replace(/^(le|la|les|l')\s*/i,''));const ok=norm(heard).includes(target.split(' ')[0])||target.split(' ').some(x=>x.length>2&&norm(heard).includes(x));
+   res.innerHTML='You said: “'+heard+'”<br>'+(ok?'✔ Recognised! +30 bonus':'🤔 Try again — listen to the example first');
+   recordSkill('speaking',ok);if(ok){gain(30);G.bonus+=30;sfx('win')}};
+  rec.onerror=()=>{$('voiceMic').classList.remove('listening');res.innerHTML='🎤 Microphone not available / permission denied.<br>Say it aloud 3 times — practice still counts!';recordSkill('speaking',true)};
+  try{rec.start()}catch(e){res.textContent='🎤 Could not start microphone.'}}};
+$('btnPause').onclick=()=>{if(!G)return;showModal(`<h2>⏸️ Paused</h2><p style="font-weight:800">Level ${G.lv.n} — ${G.lv.topic}</p>
+ <button class="btn" style="display:block;width:100%;margin:8px 0" onclick="closeModal()">▶ Resume</button>
+ <button class="btn gold" style="display:block;width:100%;margin:8px 0" id="pauseRestart">🔄 Restart level</button>
+ <button class="btn purple" style="display:block;width:100%;margin:8px 0" id="pauseSettings">⚙️ Settings</button>
+ <button class="btn small" style="display:block;width:100%" id="pauseQuit">🗺️ Quit to map</button>`);
+ $('pauseRestart').onclick=()=>{closeModal();startLevel(G.lv.n)};$('pauseSettings').onclick=showSettings;$('pauseQuit').onclick=()=>{closeModal();show('map')}};
+/* ============ LEVEL END ============ */
+function confetti(){if(S.settings.reduced)return;const colors=['#ff4f9a','#ffc107','#64b5f6','#7ee787','#ba68c8'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=colors[i%5];c.style.animationDelay=(Math.random()*.7)+'s';$('phone').appendChild(c);setTimeout(()=>c.remove(),3600)}}
+function levelComplete(){const lv=G.lv;const accuracy=G.mistakes===0?3:(G.mistakes<=3?2:1);const prev=S.stars[lv.n]||0;S.stars[lv.n]=Math.max(prev,accuracy);
+ if(lv.n>=S.unlocked&&S.unlocked<LEVELS.length)S.unlocked=lv.n+1;
+ const coins=40+accuracy*20+G.bonus;S.coins+=coins;if(G.isDaily)S.dailyDone=new Date().toISOString().slice(0,10);
+ S.history.unshift({date:new Date().toISOString().slice(0,10),level:lv.n,mode:lv.mode,stars:accuracy,score:G.score});S.history=S.history.slice(0,30);save();sfx('win');confetti();vibrate([60,40,60]);
+ const mastered=[...new Set(G.mastered)].slice(0,6);
+ showModal(`<div class="bigstars"><span class="${accuracy>=1?'':'off'}">⭐</span><span class="${accuracy>=2?'':'off'}">⭐</span><span class="${accuracy>=3?'':'off'}">⭐</span></div>
+ <div class="ribbon">Level Complete!</div>
+ <div class="row"><span>✔ Objectives completed</span><b>+${G.target*10}</b></div>
+ <div class="row"><span>⭐ Accuracy (${G.mistakes} mistakes)</span><b>${accuracy===3?'Perfect!':accuracy===2?'Great':'Good'}</b></div>
+ <div class="row"><span>🎧 Speaking / listening bonus</span><b>+${G.bonus}</b></div>
+ ${mastered.length?`<div class="row"><span>📚 Words mastered</span><b>${mastered.join(', ')}</b></div>`:''}
+ <div class="row" style="font-size:20px"><span>Total</span><b>🪙 +${coins} coins</b></div>
+ <button class="btn" style="display:block;width:100%;margin:14px 0 8px;font-size:24px" id="btnNext">Next Level ▶</button>
+ <button class="btn gold small" id="btnReplay">🔄 Replay</button> <button class="btn purple small" id="btnMap2">🗺️ Map</button>`);
+ $('btnNext').onclick=()=>{closeModal();startLevel(Math.min(lv.n+1,LEVELS.length))};
+ $('btnReplay').onclick=()=>{closeModal();startLevel(lv.n)};$('btnMap2').onclick=()=>{closeModal();show('map')}}
+function levelFailed(){sfx('bad');showModal(`<h2>💪 Almost!</h2><p style="font-weight:800">Out of moves on Level ${G.lv.n}.<br>You reached ${G.done}/${G.target}. Try again — your French is growing!</p>
+ <button class="btn" style="display:block;width:100%;margin:10px 0" id="btnRetry">🔄 Try again</button>
+ <button class="btn purple small" id="btnMap3">🗺️ Map</button>`);
+ $('btnRetry').onclick=()=>{closeModal();startLevel(G.lv.n)};$('btnMap3').onclick=()=>{closeModal();show('map')}}
+/* ============ MODALS: profile/settings/progress ============ */
+function showModal(html){$('modalCard').innerHTML=html;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function toggleRow(label,key){return`<div class="toggleRow"><span>${label}</span><button class="switch ${S.settings[key]?'on':''}" data-toggle="${key}"></button></div>`}
+function bindToggles(){document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const k=b.dataset.toggle;S.settings[k]=!S.settings[k];b.classList.toggle('on',S.settings[k]);document.body.classList.toggle('reduced',S.settings.reduced);if(k==='music')setMusic(S.settings.music);save()})}
+function showSettings(){showModal(`<h2>⚙️ Settings</h2>
+ ${toggleRow('🔊 Sound effects','sound')}${toggleRow('🎵 Music','music')}${toggleRow('🐢 Reduced motion','reduced')}${toggleRow('💬 Subtitles in listening','subtitles')}
+ <div class="toggleRow"><span>🗣️ French voice</span><select id="voiceSel"><option value="fr-FR" ${S.settings.voice==='fr-FR'?'selected':''}>Standard French</option><option value="fr-CA" ${S.settings.voice==='fr-CA'?'selected':''}>French Canadian</option></select></div>
+ <div class="toggleRow"><span>🎯 Exam goal</span><select id="goalSel"><option ${S.settings.goal==='NCLC 5'?'selected':''}>NCLC 5</option><option ${S.settings.goal==='NCLC 7'?'selected':''}>NCLC 7</option><option ${S.settings.goal==='Just for fun'?'selected':''}>Just for fun</option></select></div>
+ <p style="font-weight:700;font-size:13px">Goal is for practice focus only — the game does not guarantee an official TCF/TEF score.</p>
+ <button class="btn small purple" id="btnExport">⬇️ Export progress</button> <button class="btn small purple" id="btnImport">⬆️ Import</button>
+ <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+ <button class="btn small" id="btnReset" style="background:linear-gradient(180deg,#ef9a9a,#c62828);box-shadow:0 5px 0 #7f0000">🗑️ Reset progress</button>
+ <button class="btn" style="display:block;width:100%;margin-top:14px" onclick="closeModal()">Done</button>`);
+ bindToggles();$('voiceSel').onchange=e=>{S.settings.voice=e.target.value;save();speakFR('Bonjour, bienvenue !')};
+ $('goalSel').onchange=e=>{S.settings.goal=e.target.value;save()};
+ $('btnExport').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bonjour-crush-progress.json';a.click();toast('Progress exported ✔')};
+ $('btnImport').onclick=()=>$('importFile').click();
+ $('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(!d||typeof d!=='object'||!('stars' in d))throw 0;S=Object.assign(defaultState(),d);save();renderWelcome();toast('Progress imported ✔');closeModal()}catch(err){toast('⚠️ That file is not a Bonjour Crush save')}})};
+ $('btnReset').onclick=()=>{if(confirm('Reset ALL Bonjour Crush progress? This cannot be undone.')){S=defaultState();save();renderWelcome();closeModal();show('welcome');toast('Progress reset')}}}
+function showProfile(){const done=Object.keys(S.stars).length;showModal(`<h2>👤 ${S.profileName}</h2>
+ <div class="row"><span>🎓 Learning level</span><b>${S.cefr} — ${CHAPTERS[S.cefr].name}</b></div>
+ <div class="row"><span>🎯 Exam goal</span><b>${S.settings.goal} (TCF/TEF practice)</b></div>
+ <div class="row"><span>🏆 Levels completed</span><b>${done} / ${LEVELS.length}</b></div>
+ <div class="row"><span>⭐ Stars</span><b>${totalStars()}</b></div>
+ <div class="row"><span>🪙 Coins</span><b>${S.coins}</b></div>
+ <div class="row"><span>📅 Daily challenge</span><b>${S.dailyDone===new Date().toISOString().slice(0,10)?'Done today ✔':'Not yet today'}</b></div>
+ <button class="btn" style="display:block;width:100%;margin-top:14px" onclick="closeModal();show('progress')">📊 My French Progress</button>
+ <button class="btn small" style="margin-top:8px" onclick="closeModal()">Close</button>`)}
+function renderProgress(){const done=Object.keys(S.stars).length;const skills=[['📖 Vocabulary','vocab','#2196f3'],['🧩 Grammar','grammar','#e91e63'],['🎧 Listening','listening','#7b2ff7'],['🎤 Speaking','speaking','#ff9800'],['✏️ Writing / Sentence','sentence','#37c978']];
+ const review=Object.entries(S.words).filter(([,w])=>w.a>0&&w.mastery<70).sort((a,b)=>a[1].mastery-b[1].mastery).slice(0,8).map(([fr])=>fr);
+ const confused=Object.entries(S.confusions).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const weakG=Object.entries(S.grammarStats).filter(([,g])=>g.a>=2).sort((a,b)=>(a[1].c/a[1].a)-(b[1].c/b[1].a)).slice(0,4);
+ $('progressBody').innerHTML=`
+ <div class="card" style="text-align:left;margin-bottom:12px"><div style="display:flex;gap:14px;align-items:center"><div style="width:78px;height:78px;border-radius:50%;background:linear-gradient(180deg,#64b5f6,#1565c0);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:4px solid #ffd54f"><span style="font-size:26px">${S.cefr}</span><small>Current</small></div>
+ <div style="flex:1"><b>${S.cefr} Journey — ${CHAPTERS[S.cefr].name}</b><br>Levels completed: <b>${done} / ${LEVELS.length}</b><br>Goal: <b>${S.settings.goal}</b>
+ <div class="barTrack"><div class="barFill" style="width:${done/LEVELS.length*100}%;background:linear-gradient(90deg,#7ee787,#22b573)"></div></div></div></div>
+ ${skills.map(([label,k,color])=>`<div class="barRow">${label} <span style="float:right">${S.skills[k]&&S.skills[k].a?skillPct(k)+'%':'Not started'}</span><div class="barTrack"><div class="barFill" style="width:${skillPct(k)}%;background:${color}"></div></div></div>`).join('')}
+ <p style="font-size:12px;font-weight:700;opacity:.7">Percentages come from your real answers in the game. They are not an official CEFR/CLB result.</p></div>
+ <div class="card" style="text-align:left;margin-bottom:12px"><h3 style="margin:0">🎯 Words to Review (${review.length})</h3>
+ ${review.length?`<div class="wordchips">${review.map(w=>`<span>${w}</span>`).join('')}</div><button class="btn small" id="btnReview">▶ Practise these</button>`:'<p style="font-weight:700">Play a level and tricky words will appear here for revision.</p>'}
+ ${confused.length?`<h3>🔀 Often confused</h3><div class="wordchips">${confused.map(([k])=>`<span>${k}</span>`).join('')}</div>`:''}
+ ${weakG.length?`<h3>🧩 Grammar to strengthen</h3><div class="wordchips">${weakG.map(([k,g])=>`<span>${k} (${Math.round(g.c/g.a*100)}%)</span>`).join('')}</div>`:''}</div>
+ <div class="card" style="text-align:left"><h3 style="margin:0">📜 Learning history</h3>
+ ${S.history.length?S.history.slice(0,8).map(h=>`<div class="row"><span>${h.date} · Level ${h.level} (${h.mode})</span><b>${'⭐'.repeat(h.stars)}</b></div>`).join(''):'<p style="font-weight:700">No levels completed yet — tap Play!</p>'}</div>`;
+ const rb=$('btnReview');if(rb)rb.onclick=()=>{const lv=LEVELS.find(l=>l.mode==='vocab'&&l.cefr===S.cefr)||LEVELS[0];startLevel(lv.n)}}
+/* ============ INIT ============ */
+loadSave();document.body.classList.toggle('reduced',S.settings.reduced);renderWelcome();refreshPills();
+if(window.speechSynthesis)speechSynthesis.getVoices();
+</script>
+</body></html>
